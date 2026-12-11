@@ -121,7 +121,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6483570683933034266}
-  - component: {fileID: 46427578498326481}
   m_Layer: 0
   m_Name: PlantGRP
   m_TagString: Untagged
@@ -150,22 +149,6 @@ Transform:
   - {fileID: 8339653333008235149}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &46427578498326481
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1937452121039561453}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 218e613e8d73ed54f9e61f6a6b018e07, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RewardSequence
-  bottleGrp: {fileID: 5900190470814798712}
-  butterflyGrp: {fileID: 8339653333008262829}
-  bottleDuration: 4
-  butterflyDuration: 4
 --- !u!1 &2624653860359294652
 GameObject:
   m_ObjectHideFlags: 0
@@ -563,11 +546,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9a3a6915bf72a5c43a8715530e41f25d, type: 3}
---- !u!1 &5900190470814798712 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 211202952063192575, guid: 9a3a6915bf72a5c43a8715530e41f25d, type: 3}
-  m_PrefabInstance: {fileID: 5985275169972821639}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &6533174215099533762 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 695110546160998213, guid: 9a3a6915bf72a5c43a8715530e41f25d, type: 3}
@@ -637,10 +615,5 @@ PrefabInstance:
 --- !u!4 &8339653333008235149 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3135246292007429206, guid: c601999b9c66445499a3e91c3c9597c2, type: 3}
-  m_PrefabInstance: {fileID: 6358738945226645211}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &8339653333008262829 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3135246292007073910, guid: c601999b9c66445499a3e91c3c9597c2, type: 3}
   m_PrefabInstance: {fileID: 6358738945226645211}
   m_PrefabAsset: {fileID: 0}
