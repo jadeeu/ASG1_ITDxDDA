@@ -21,11 +21,13 @@ public class FirebaseGameManager : MonoBehaviour
     [SerializeField] private string databaseUrl = "";
 
     [Header("Optional Auth UI (Assign if on Login/Signup screen)")]
+    [SerializeField] private GameObject authPanel;
     [SerializeField] private TMP_InputField emailInput;
     [SerializeField] private TMP_InputField passwordInput;
     [SerializeField] private TMP_Text statusText;
 
     [Header("Optional Stats UI (Assign on Main/AR HUD)")]
+    [SerializeField] private GameObject statsHudContainer;
     [SerializeField] private TMP_Text waterMlText;
     [SerializeField] private TMP_Text nectarPtsText;
     [SerializeField] private TMP_Text taskStatusText;
@@ -64,6 +66,8 @@ public class FirebaseGameManager : MonoBehaviour
 
     private void Start()
     {
+        SetStatsUIVisible(false);
+        SetAuthUIVisible(true);
         RefreshStatsUI();
         InitializeFirebase();
     }
@@ -138,11 +142,13 @@ public class FirebaseGameManager : MonoBehaviour
             AuthResult result = await auth.CreateUserWithEmailAndPasswordAsync(email, password);
             string uid = result.User.UserId;
 
-            // Ensure fresh sign-ups start with standard starter stats and no task selected yet
             waterMl = DefaultWaterMl;
             nectarPts = DefaultNectarPts;
             selectedTask = NoTaskSelected;
             dailyTaskCompleted = false;
+
+            SetAuthUIVisible(false);
+            SetStatsUIVisible(true);
             RefreshStatsUI();
 
             SetStatus($"Signed up as {result.User.Email}");
@@ -173,6 +179,21 @@ public class FirebaseGameManager : MonoBehaviour
         }
     }
 
+    [ContextMenu("Sign Out Current User")]
+    public void SignOut()
+    {
+        if (auth != null)
+        {
+            auth.SignOut();
+        }
+
+        selectedTask = NoTaskSelected;
+        dailyTaskCompleted = false;
+        SetStatsUIVisible(false);
+        SetAuthUIVisible(true);
+        SetStatus("Please log in or sign up.");
+    }
+
     private async Task LoadOrCreateUserData(string uid, string email)
     {
         if (dbRoot == null || string.IsNullOrEmpty(uid)) return;
@@ -185,6 +206,9 @@ public class FirebaseGameManager : MonoBehaviour
             nectarPts = DefaultNectarPts;
             selectedTask = NoTaskSelected;
             dailyTaskCompleted = false;
+
+            SetAuthUIVisible(false);
+            SetStatsUIVisible(true);
             RefreshStatsUI();
             await SaveUserData(uid, email);
             return;
@@ -206,6 +230,8 @@ public class FirebaseGameManager : MonoBehaviour
             ? loadedDone
             : false;
 
+        SetAuthUIVisible(false);
+        SetStatsUIVisible(true);
         RefreshStatsUI();
         SetStatus("Loaded user progress.");
     }
@@ -237,13 +263,11 @@ public class FirebaseGameManager : MonoBehaviour
         Debug.Log($"[Firebase DB] Saved user {uid}: waterMl={waterMl}, nectarPts={nectarPts}, task={selectedTask}, completed={dailyTaskCompleted}");
     }
 
-    // Call this when the user taps the Camera icon
     public void OpenTaskSelection()
     {
         if (taskSelectionPanel != null) taskSelectionPanel.SetActive(true);
     }
 
-    // Hook your task buttons directly to this (e.g., "READING" or "EXERCISE")
     public void SelectTaskAndOpenCamera(string taskName)
     {
         selectedTask = taskName;
@@ -281,7 +305,6 @@ public class FirebaseGameManager : MonoBehaviour
         _ = SaveUserData();
     }
 
-    // Optional: Call this when clicking "Return" on the Daily Task Complete screen
     public void ResetTaskSelectionAfterReturn()
     {
         selectedTask = NoTaskSelected;
@@ -289,6 +312,27 @@ public class FirebaseGameManager : MonoBehaviour
         if (arCameraContainer != null) arCameraContainer.SetActive(false);
         RefreshStatsUI();
         _ = SaveUserData();
+    }
+
+    public void SetStatsUIVisible(bool visible)
+    {
+        if (statsHudContainer != null)
+            statsHudContainer.SetActive(visible);
+
+        if (waterMlText != null)
+            waterMlText.gameObject.SetActive(visible);
+
+        if (nectarPtsText != null)
+            nectarPtsText.gameObject.SetActive(visible);
+
+        if (taskStatusText != null)
+            taskStatusText.gameObject.SetActive(visible);
+    }
+
+    public void SetAuthUIVisible(bool visible)
+    {
+        if (authPanel != null)
+            authPanel.SetActive(visible);
     }
 
     public void RefreshStatsUI()

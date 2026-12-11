@@ -1839,7 +1839,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 99, y: 231}
+  m_AnchoredPosition: {x: 0.5, y: -114}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &727645816
@@ -2220,12 +2220,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FirebaseGameManager
   databaseUrl: https://dda-itd-asg1-363a2-default-rtdb.asia-southeast1.firebasedatabase.app/
+  authPanel: {fileID: 0}
   emailInput: {fileID: 419633050}
   passwordInput: {fileID: 420988492}
   statusText: {fileID: 722961974}
+  statsHudContainer: {fileID: 0}
   waterMlText: {fileID: 727645816}
   nectarPtsText: {fileID: 1923425216}
   taskStatusText: {fileID: 0}
+  taskSelectionPanel: {fileID: 0}
+  arCameraContainer: {fileID: 0}
   waterMl: 50
   nectarPts: 100
   selectedTask: READING
@@ -2770,7 +2774,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -113}
+  m_AnchoredPosition: {x: 99, y: 91.2}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1923425216
