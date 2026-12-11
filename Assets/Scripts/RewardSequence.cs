@@ -22,17 +22,17 @@ public class RewardSequence : MonoBehaviour
     [SerializeField] private int exerciseMaxNectar = 34;
 
     [Header("Default Reward Ranges")]
-    [SerializeField] private int defaultMinWater = 0;
-    [SerializeField] private int defaultMaxWater = 0;
-    [SerializeField] private int defaultMinNectar = 0;
-    [SerializeField] private int defaultMaxNectar = 0;
+    [SerializeField] private int defaultMinWater = 20;
+    [SerializeField] private int defaultMaxWater = 35;
+    [SerializeField] private int defaultMinNectar = 30;
+    [SerializeField] private int defaultMaxNectar = 50;
 
     [Header("Claim UI")]
     [SerializeField] private GameObject claimButtonObject;
-    [SerializeField] private Button claimButton;
     [SerializeField] private TMP_Text claimButtonText;
     [SerializeField] private TMP_Text rewardFeedbackText;
 
+    private Button claimButton;
     private Coroutine sequenceRoutine;
     private bool waterClaimed;
     private bool nectarClaimed;
@@ -55,7 +55,7 @@ public class RewardSequence : MonoBehaviour
             if (foundButterfly != null) butterflyGrp = foundButterfly.gameObject;
         }
 
-        if (claimButton == null && claimButtonObject != null)
+        if (claimButtonObject != null)
         {
             claimButton = claimButtonObject.GetComponent<Button>();
         }
@@ -70,11 +70,6 @@ public class RewardSequence : MonoBehaviour
         SetFeedback("");
     }
 
-    private void OnEnable()
-    {
-        StartSequence();
-    }
-
     private void OnDisable()
     {
         if (sequenceRoutine != null)
@@ -82,6 +77,9 @@ public class RewardSequence : MonoBehaviour
             StopCoroutine(sequenceRoutine);
             sequenceRoutine = null;
         }
+
+        if (bottleGrp != null) bottleGrp.SetActive(false);
+        if (butterflyGrp != null) butterflyGrp.SetActive(false);
 
         isBottleStageActive = false;
         isButterflyStageActive = false;
@@ -225,10 +223,6 @@ public class RewardSequence : MonoBehaviour
         if (claimButtonObject != null)
         {
             claimButtonObject.SetActive(visible);
-        }
-        else if (claimButton != null)
-        {
-            claimButton.gameObject.SetActive(visible);
         }
     }
 

@@ -24,6 +24,7 @@ public class FirebaseGameManager : MonoBehaviour
     [SerializeField] private GameObject mainScreenPanel;
     [SerializeField] private GameObject taskSelectionPanel;
     [SerializeField] private GameObject arCameraContainer;
+    [SerializeField] private GameObject rewardScreenObject;
 
     [Header("Auth UI")]
     [SerializeField] private TMP_InputField emailInput;
@@ -258,6 +259,8 @@ public class FirebaseGameManager : MonoBehaviour
 
     public void OpenTaskSelection()
     {
+        if (rewardScreenObject != null) rewardScreenObject.SetActive(false);
+        if (arCameraContainer != null) arCameraContainer.SetActive(false);
         if (taskSelectionPanel != null) taskSelectionPanel.SetActive(true);
     }
 
@@ -265,6 +268,7 @@ public class FirebaseGameManager : MonoBehaviour
     {
         if (taskSelectionPanel != null) taskSelectionPanel.SetActive(false);
         if (arCameraContainer != null) arCameraContainer.SetActive(false);
+        if (rewardScreenObject != null) rewardScreenObject.SetActive(false);
         ShowMainScreen();
         RefreshStatsUI();
     }
@@ -273,33 +277,23 @@ public class FirebaseGameManager : MonoBehaviour
     {
         selectedTask = taskName;
         dailyTaskCompleted = false;
-        RefreshStatsUI();
-        _ = SaveUserData();
 
         if (mainScreenPanel != null) mainScreenPanel.SetActive(false);
         if (taskSelectionPanel != null) taskSelectionPanel.SetActive(false);
+        if (rewardScreenObject != null) rewardScreenObject.SetActive(false);
         if (arCameraContainer != null) arCameraContainer.SetActive(true);
-    }
 
-    public void CloseARToMainScreen()
-    {
-        ReturnToMainScreenFromAR();
+        RefreshStatsUI();
+        _ = SaveUserData();
     }
 
     public void ReturnToMainScreenFromAR()
     {
+        if (rewardScreenObject != null) rewardScreenObject.SetActive(false);
         if (arCameraContainer != null) arCameraContainer.SetActive(false);
         if (taskSelectionPanel != null) taskSelectionPanel.SetActive(false);
         ShowMainScreen();
         RefreshStatsUI();
-    }
-
-    public void SetSelectedTask(string taskName)
-    {
-        selectedTask = taskName;
-        dailyTaskCompleted = false;
-        RefreshStatsUI();
-        _ = SaveUserData();
     }
 
     public void AddWater(int amount)
@@ -320,20 +314,13 @@ public class FirebaseGameManager : MonoBehaviour
         _ = SaveUserData();
     }
 
-    public void ResetTaskSelectionAfterReturn()
-    {
-        selectedTask = NoTaskSelected;
-        dailyTaskCompleted = false;
-        ReturnToMainScreenFromAR();
-        _ = SaveUserData();
-    }
-
     public void ShowAuthScreen()
     {
         if (authPanel != null) authPanel.SetActive(true);
         if (mainScreenPanel != null) mainScreenPanel.SetActive(false);
         if (taskSelectionPanel != null) taskSelectionPanel.SetActive(false);
         if (arCameraContainer != null) arCameraContainer.SetActive(false);
+        if (rewardScreenObject != null) rewardScreenObject.SetActive(false);
     }
 
     public void ShowMainScreen()
