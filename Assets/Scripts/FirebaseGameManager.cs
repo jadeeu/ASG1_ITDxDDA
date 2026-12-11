@@ -17,24 +17,23 @@ public class FirebaseGameManager : MonoBehaviour
     public const string NoTaskSelected = "NONE";
 
     [Header("Firebase Realtime Database")]
-    [Tooltip("Paste your database URL from Firebase Console, e.g. https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app/")]
     [SerializeField] private string databaseUrl = "";
 
-    [Header("Optional Auth UI (Assign if on Login/Signup screen)")]
+    [Header("Screens")]
     [SerializeField] private GameObject authPanel;
+    [SerializeField] private GameObject mainScreenPanel;
+    [SerializeField] private GameObject taskSelectionPanel;
+    [SerializeField] private GameObject arCameraContainer;
+
+    [Header("Auth UI")]
     [SerializeField] private TMP_InputField emailInput;
     [SerializeField] private TMP_InputField passwordInput;
     [SerializeField] private TMP_Text statusText;
 
-    [Header("Optional Stats UI (Assign on Main/AR HUD)")]
-    [SerializeField] private GameObject statsHudContainer;
+    [Header("Main HUD UI")]
     [SerializeField] private TMP_Text waterMlText;
     [SerializeField] private TMP_Text nectarPtsText;
     [SerializeField] private TMP_Text taskStatusText;
-
-    [Header("Optional Camera / Task Selection Flow")]
-    [SerializeField] private GameObject taskSelectionPanel;
-    [SerializeField] private GameObject arCameraContainer;
 
     [Header("Player State")]
     [SerializeField] private int waterMl = DefaultWaterMl;
@@ -66,8 +65,7 @@ public class FirebaseGameManager : MonoBehaviour
 
     private void Start()
     {
-        SetStatsUIVisible(false);
-        SetAuthUIVisible(true);
+        ShowAuthScreen();
         RefreshStatsUI();
         InitializeFirebase();
     }
@@ -147,8 +145,7 @@ public class FirebaseGameManager : MonoBehaviour
             selectedTask = NoTaskSelected;
             dailyTaskCompleted = false;
 
-            SetAuthUIVisible(false);
-            SetStatsUIVisible(true);
+            ShowMainScreen();
             RefreshStatsUI();
 
             SetStatus($"Signed up as {result.User.Email}");
@@ -189,8 +186,7 @@ public class FirebaseGameManager : MonoBehaviour
 
         selectedTask = NoTaskSelected;
         dailyTaskCompleted = false;
-        SetStatsUIVisible(false);
-        SetAuthUIVisible(true);
+        ShowAuthScreen();
         SetStatus("Please log in or sign up.");
     }
 
@@ -207,8 +203,7 @@ public class FirebaseGameManager : MonoBehaviour
             selectedTask = NoTaskSelected;
             dailyTaskCompleted = false;
 
-            SetAuthUIVisible(false);
-            SetStatsUIVisible(true);
+            ShowMainScreen();
             RefreshStatsUI();
             await SaveUserData(uid, email);
             return;
@@ -230,8 +225,7 @@ public class FirebaseGameManager : MonoBehaviour
             ? loadedDone
             : false;
 
-        SetAuthUIVisible(false);
-        SetStatsUIVisible(true);
+        ShowMainScreen();
         RefreshStatsUI();
         SetStatus("Loaded user progress.");
     }
@@ -314,25 +308,18 @@ public class FirebaseGameManager : MonoBehaviour
         _ = SaveUserData();
     }
 
-    public void SetStatsUIVisible(bool visible)
+    public void ShowAuthScreen()
     {
-        if (statsHudContainer != null)
-            statsHudContainer.SetActive(visible);
-
-        if (waterMlText != null)
-            waterMlText.gameObject.SetActive(visible);
-
-        if (nectarPtsText != null)
-            nectarPtsText.gameObject.SetActive(visible);
-
-        if (taskStatusText != null)
-            taskStatusText.gameObject.SetActive(visible);
+        if (authPanel != null) authPanel.SetActive(true);
+        if (mainScreenPanel != null) mainScreenPanel.SetActive(false);
+        if (taskSelectionPanel != null) taskSelectionPanel.SetActive(false);
+        if (arCameraContainer != null) arCameraContainer.SetActive(false);
     }
 
-    public void SetAuthUIVisible(bool visible)
+    public void ShowMainScreen()
     {
-        if (authPanel != null)
-            authPanel.SetActive(visible);
+        if (authPanel != null) authPanel.SetActive(false);
+        if (mainScreenPanel != null) mainScreenPanel.SetActive(true);
     }
 
     public void RefreshStatsUI()
