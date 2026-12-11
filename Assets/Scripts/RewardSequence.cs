@@ -3,13 +3,32 @@ using UnityEngine;
 
 public class RewardSequence : MonoBehaviour
 {
-    [SerializeField] private GameObject waterGroup;
-    [SerializeField] private GameObject sunGroup;
-    [SerializeField] private float waterDuration = 2.5f;
+    [Header("Reward Groups")]
+    [SerializeField] private GameObject bottleGrp;
+    [SerializeField] private GameObject butterflyGrp;
+
+    [Header("Durations (Seconds)")]
+    [SerializeField] private float bottleDuration = 2.5f;
+    [SerializeField] private float butterflyDuration = 2.5f;
 
     private Coroutine sequenceRoutine;
 
-    void OnEnable()
+    private void Awake()
+    {
+        if (bottleGrp == null)
+        {
+            Transform foundBottle = transform.Find("bottleGRP");
+            if (foundBottle != null) bottleGrp = foundBottle.gameObject;
+        }
+
+        if (butterflyGrp == null)
+        {
+            Transform foundButterfly = transform.Find("butterflyGRP");
+            if (foundButterfly != null) butterflyGrp = foundButterfly.gameObject;
+        }
+    }
+
+    private void OnEnable()
     {
         StartSequence();
     }
@@ -21,17 +40,22 @@ public class RewardSequence : MonoBehaviour
             StopCoroutine(sequenceRoutine);
         }
 
-        if (waterGroup != null) waterGroup.SetActive(true);
-        if (sunGroup != null) sunGroup.SetActive(false);
-
-        sequenceRoutine = StartCoroutine(SwitchToSunAfterDelay());
+        sequenceRoutine = StartCoroutine(RunRewardSequence());
     }
 
-    private IEnumerator SwitchToSunAfterDelay()
+    private IEnumerator RunRewardSequence()
     {
-        yield return new WaitForSeconds(waterDuration);
+        if (bottleGrp != null) bottleGrp.SetActive(true);
+        if (butterflyGrp != null) butterflyGrp.SetActive(false);
 
-        if (waterGroup != null) waterGroup.SetActive(false);
-        if (sunGroup != null) sunGroup.SetActive(true);
+        yield return new WaitForSeconds(bottleDuration);
+
+        if (bottleGrp != null) bottleGrp.SetActive(false);
+        if (butterflyGrp != null) butterflyGrp.SetActive(true);
+
+        yield return new WaitForSeconds(butterflyDuration);
+
+        if (butterflyGrp != null) butterflyGrp.SetActive(false);
+        sequenceRoutine = null;
     }
 }

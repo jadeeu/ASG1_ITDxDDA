@@ -89,6 +89,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 218e613e8d73ed54f9e61f6a6b018e07, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RewardSequence
-  waterGroup: {fileID: 1632363334956516948, guid: 52feec4a1716fe8429e840c59f045a16, type: 3}
-  sunGroup: {fileID: 3135246292007073910, guid: c601999b9c66445499a3e91c3c9597c2, type: 3}
-  waterDuration: 2.5
+  bottleGrp: {fileID: 0}
+  butterflyGrp: {fileID: 0}
+  bottleDuration: 2.5
