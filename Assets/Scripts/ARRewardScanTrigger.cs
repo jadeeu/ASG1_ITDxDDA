@@ -18,7 +18,7 @@ public class ARRewardScanTrigger : MonoBehaviour
 
         if (trackedImageManager != null)
         {
-            trackedImageManager.trackedImagesChanged += OnTrackedImagesChanged;
+            trackedImageManager.trackablesChanged.AddListener(OnTrackablesChanged);
         }
     }
 
@@ -26,7 +26,7 @@ public class ARRewardScanTrigger : MonoBehaviour
     {
         if (trackedImageManager != null)
         {
-            trackedImageManager.trackedImagesChanged -= OnTrackedImagesChanged;
+            trackedImageManager.trackablesChanged.RemoveListener(OnTrackablesChanged);
         }
 
         if (rewardScreenObject != null)
@@ -35,22 +35,22 @@ public class ARRewardScanTrigger : MonoBehaviour
         }
     }
 
-    private void OnTrackedImagesChanged(ARTrackedImagesChangedEventArgs args)
+    private void OnTrackablesChanged(ARTrackablesChangedEventArgs<ARTrackedImage> eventArgs)
     {
         if (triggerOncePerARSession && hasTriggered) return;
 
-        foreach (ARTrackedImage trackedImage in args.added)
+        foreach (ARTrackedImage trackedImage in eventArgs.added)
         {
-            if (trackedImage.trackingState == TrackingState.Tracking)
+            if (trackedImage != null && trackedImage.trackingState == TrackingState.Tracking)
             {
                 TriggerReward();
                 return;
             }
         }
 
-        foreach (ARTrackedImage trackedImage in args.updated)
+        foreach (ARTrackedImage trackedImage in eventArgs.updated)
         {
-            if (trackedImage.trackingState == TrackingState.Tracking)
+            if (trackedImage != null && trackedImage.trackingState == TrackingState.Tracking)
             {
                 TriggerReward();
                 return;
@@ -58,6 +58,7 @@ public class ARRewardScanTrigger : MonoBehaviour
         }
     }
 
+    [ContextMenu("Simulate Image Scan (Test Reward)")]
     public void TriggerReward()
     {
         hasTriggered = true;

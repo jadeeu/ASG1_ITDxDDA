@@ -6,8 +6,17 @@ using UnityEngine.UI;
 public class RewardSequence : MonoBehaviour
 {
     [Header("Reward Groups")]
+    [SerializeField] private GameObject plantGrp;
     [SerializeField] private GameObject bottleGrp;
     [SerializeField] private GameObject butterflyGrp;
+
+    [Header("Bottle 3D Labels")]
+    [SerializeField] private TMP_Text bottleItemText;
+    [SerializeField] private TMP_Text bottleValueText;
+
+    [Header("Butterfly 3D Labels")]
+    [SerializeField] private TMP_Text butterflyItemText;
+    [SerializeField] private TMP_Text butterflyValueText;
 
     [Header("Reading Task Reward Ranges")]
     [SerializeField] private int readingMinWater = 15;
@@ -27,12 +36,17 @@ public class RewardSequence : MonoBehaviour
     [SerializeField] private int defaultMinNectar = 30;
     [SerializeField] private int defaultMaxNectar = 50;
 
-    [Header("Claim UI")]
+    [Header("Claim & Completion UI")]
     [SerializeField] private GameObject claimButtonObject;
     [SerializeField] private TMP_Text claimButtonText;
     [SerializeField] private TMP_Text rewardFeedbackText;
+    [SerializeField] private GameObject rewardsCollectedPanel;
+    [SerializeField] private TMP_Text rewardsCollectedText;
+    [SerializeField] private GameObject returnButtonObject;
+    [SerializeField] private GameObject arBackButtonObject;
 
     private Button claimButton;
+    private Button returnButton;
     private Coroutine sequenceRoutine;
     private bool waterClaimed;
     private bool nectarClaimed;
@@ -43,15 +57,22 @@ public class RewardSequence : MonoBehaviour
 
     private void Awake()
     {
-        if (bottleGrp == null)
+        if (plantGrp == null)
         {
-            Transform foundBottle = transform.Find("bottleGRP");
+            Transform foundPlant = transform.Find("PlantGRP");
+            if (foundPlant == null) foundPlant = transform.Find("plantGrp");
+            if (foundPlant != null) plantGrp = foundPlant.gameObject;
+        }
+
+        if (bottleGrp == null && plantGrp != null)
+        {
+            Transform foundBottle = plantGrp.transform.Find("bottleGRP");
             if (foundBottle != null) bottleGrp = foundBottle.gameObject;
         }
 
-        if (butterflyGrp == null)
+        if (butterflyGrp == null && plantGrp != null)
         {
-            Transform foundButterfly = transform.Find("butterflyGRP");
+            Transform foundButterfly = plantGrp.transform.Find("butterflyGRP");
             if (foundButterfly != null) butterflyGrp = foundButterfly.gameObject;
         }
 
@@ -66,8 +87,22 @@ public class RewardSequence : MonoBehaviour
             claimButton.onClick.AddListener(OnClaimButtonPressed);
         }
 
+        if (returnButtonObject != null)
+        {
+            returnButton = returnButtonObject.GetComponent<Button>();
+        }
+
+        if (returnButton != null)
+        {
+            returnButton.onClick.RemoveListener(OnReturnButtonPressed);
+            returnButton.onClick.AddListener(OnReturnButtonPressed);
+        }
+
         SetClaimButtonVisible(false);
+        SetRewardsCollectedVisible(false);
+        SetArBackButtonVisible(true);
         SetFeedback("");
+        ClearRewardLabels();
     }
 
     private void OnDisable()
@@ -80,10 +115,14 @@ public class RewardSequence : MonoBehaviour
 
         if (bottleGrp != null) bottleGrp.SetActive(false);
         if (butterflyGrp != null) butterflyGrp.SetActive(false);
+        if (plantGrp != null) plantGrp.SetActive(false);
 
         isBottleStageActive = false;
         isButterflyStageActive = false;
         SetClaimButtonVisible(false);
+        SetRewardsCollectedVisible(false);
+        SetArBackButtonVisible(true);
+        ClearRewardLabels();
     }
 
     public void StartSequence()
@@ -99,7 +138,13 @@ public class RewardSequence : MonoBehaviour
         nectarClaimed = false;
         isBottleStageActive = false;
         isButterflyStageActive = false;
+
+        if (plantGrp != null) plantGrp.SetActive(true);
+        SetRewardsCollectedVisible(false);
+        SetArBackButtonVisible(true);
         SetFeedback("");
+        UpdateRewardLabels();
+
         sequenceRoutine = StartCoroutine(RunRewardSequence());
     }
 
@@ -128,11 +173,15 @@ public class RewardSequence : MonoBehaviour
 
     private IEnumerator RunRewardSequence()
     {
+        if (plantGrp != null) plantGrp.SetActive(true);
+
         isBottleStageActive = true;
         isButterflyStageActive = false;
 
         if (bottleGrp != null) bottleGrp.SetActive(true);
         if (butterflyGrp != null) butterflyGrp.SetActive(false);
+        SetRewardsCollectedVisible(false);
+        SetArBackButtonVisible(true);
 
         RefreshClaimButtonState();
         yield return new WaitUntil(() => waterClaimed);
@@ -148,8 +197,15 @@ public class RewardSequence : MonoBehaviour
 
         isButterflyStageActive = false;
         if (butterflyGrp != null) butterflyGrp.SetActive(false);
+        SetClaimButtonVisible(false);
 
-        RefreshClaimButtonState();
+        if (rewardsCollectedText != null)
+        {
+            rewardsCollectedText.text = $"Rewards Collected!\n+{currentWaterReward} ml Water  |  +{currentNectarReward} Nectar";
+        }
+        SetArBackButtonVisible(false);
+        SetRewardsCollectedVisible(true);
+
         sequenceRoutine = null;
     }
 
@@ -172,7 +228,6 @@ public class RewardSequence : MonoBehaviour
         if (waterClaimed) return;
 
         waterClaimed = true;
-        RefreshClaimButtonState();
 
         if (FirebaseGameManager.Instance != null)
         {
@@ -187,7 +242,6 @@ public class RewardSequence : MonoBehaviour
         if (nectarClaimed) return;
 
         nectarClaimed = true;
-        RefreshClaimButtonState();
 
         if (FirebaseGameManager.Instance != null)
         {
@@ -197,12 +251,55 @@ public class RewardSequence : MonoBehaviour
         SetFeedback($"+{currentNectarReward} Nectar Claimed!");
     }
 
+    public void OnReturnButtonPressed()
+    {
+        if (FirebaseGameManager.Instance != null)
+        {
+            FirebaseGameManager.Instance.ReturnToMainScreenFromAR();
+        }
+    }
+
+    private void UpdateRewardLabels()
+    {
+        if (bottleItemText != null)
+        {
+            bottleItemText.text = "Water";
+        }
+
+        if (bottleValueText != null)
+        {
+            bottleValueText.text = $"+{currentWaterReward} ml";
+        }
+
+        if (butterflyItemText != null)
+        {
+            butterflyItemText.text = "Nectar";
+        }
+
+        if (butterflyValueText != null)
+        {
+            butterflyValueText.text = $"+{currentNectarReward}";
+        }
+    }
+
+    private void ClearRewardLabels()
+    {
+        if (bottleItemText != null) bottleItemText.text = "";
+        if (bottleValueText != null) bottleValueText.text = "";
+        if (butterflyItemText != null) butterflyItemText.text = "";
+        if (butterflyValueText != null) butterflyValueText.text = "";
+    }
+
     private void RefreshClaimButtonState()
     {
+        if (claimButtonText != null)
+        {
+            claimButtonText.text = "Claim";
+        }
+
         if (isBottleStageActive)
         {
             SetClaimButtonVisible(!waterClaimed);
-            if (claimButtonText != null) claimButtonText.text = $"Claim +{currentWaterReward} ml";
             if (claimButton != null) claimButton.interactable = !waterClaimed;
             return;
         }
@@ -210,7 +307,6 @@ public class RewardSequence : MonoBehaviour
         if (isButterflyStageActive)
         {
             SetClaimButtonVisible(!nectarClaimed);
-            if (claimButtonText != null) claimButtonText.text = $"Claim +{currentNectarReward} Nectar";
             if (claimButton != null) claimButton.interactable = !nectarClaimed;
             return;
         }
@@ -223,6 +319,22 @@ public class RewardSequence : MonoBehaviour
         if (claimButtonObject != null)
         {
             claimButtonObject.SetActive(visible);
+        }
+    }
+
+    private void SetRewardsCollectedVisible(bool visible)
+    {
+        if (rewardsCollectedPanel != null)
+        {
+            rewardsCollectedPanel.SetActive(visible);
+        }
+    }
+
+    private void SetArBackButtonVisible(bool visible)
+    {
+        if (arBackButtonObject != null)
+        {
+            arBackButtonObject.SetActive(visible);
         }
     }
 
