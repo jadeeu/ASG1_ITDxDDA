@@ -2019,7 +2019,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &581529229
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2385,13 +2385,15 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 605717407}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8c693ad2ad757784ba57904b629c795c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlantPlacement
   plantPrefab: {fileID: 8714079019340948024, guid: 906d31214f0a5f54bbc9482d6387ef62, type: 3}
   raycastManager: {fileID: 605717408}
+  waterButton: {fileID: 1261413483}
+  feedButton: {fileID: 581529228}
 --- !u!114 &605717415
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5109,7 +5111,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1261413484
 RectTransform:
   m_ObjectHideFlags: 0
