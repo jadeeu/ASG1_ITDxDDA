@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using TMPro;
 
 public class RewardSequence : MonoBehaviour
 {
@@ -15,11 +16,16 @@ public class RewardSequence : MonoBehaviour
     [SerializeField] private int exerciseMinNectar = 22;
     [SerializeField] private int exerciseMaxNectar = 34;
 
+    [Header("Reward Screen UI")]
+    [SerializeField] private GameObject rewardScreenObject;
+    [SerializeField] private TMP_Text waterRewardText;
+    [SerializeField] private TMP_Text nectarRewardText;
+    [SerializeField] private GameObject plantCarePanel;
+
     private bool rewardsGranted;
 
     public void StartSequence()
     {
-        // Prevent the same scan from granting rewards twice
         if (rewardsGranted)
             return;
 
@@ -59,8 +65,24 @@ public class RewardSequence : MonoBehaviour
 
         rewardsGranted = true;
 
+        // Give rewards through Firebase.
         FirebaseGameManager.Instance.AddWater(waterReward);
         FirebaseGameManager.Instance.AddNectar(nectarReward, true);
+
+        // Display actual reward amounts.
+        if (waterRewardText != null)
+            waterRewardText.text = "+" + waterReward + " Water";
+
+        if (nectarRewardText != null)
+            nectarRewardText.text = "+" + nectarReward + " Nectar";
+
+        // Keep Plant Care hidden until Claim is pressed.
+        if (plantCarePanel != null)
+            plantCarePanel.SetActive(false);
+
+        // Show Reward Screen.
+        if (rewardScreenObject != null)
+            rewardScreenObject.SetActive(true);
 
         Debug.Log(
             $"Rewards granted: +{waterReward} ml water, " +
@@ -68,8 +90,27 @@ public class RewardSequence : MonoBehaviour
         );
     }
 
-    public void ResetRewards()
+    public void ContinueToPlantCare()
     {
-        rewardsGranted = false;
+        // Hide Reward Screen.
+        if (rewardScreenObject != null)
+            rewardScreenObject.SetActive(false);
+
+        // Show Plant Care.
+        if (plantCarePanel != null)
+            plantCarePanel.SetActive(true);
+
+        // Enable plant placement.
+        PlantPlacement placement =
+            FindAnyObjectByType<PlantPlacement>();
+
+        if (placement != null)
+        {
+            placement.enabled = true;
+        }
+        else
+        {
+            Debug.LogError("PlantPlacement not found!");
+        }
     }
 }

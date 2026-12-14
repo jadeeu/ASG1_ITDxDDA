@@ -14,13 +14,13 @@ public class ARRewardScanTrigger : MonoBehaviour
     [SerializeField] private RewardSequence rewardSequence;
     [SerializeField] private GameObject rewardScreenObject;
 
-    [Header("Plant Care UI")]
+    [Header("Plant Care")]
     [SerializeField] private GameObject plantCarePanel;
 
     [Header("Scan Feedback")]
     [SerializeField] private TMP_Text scanFeedbackText;
 
-    [Header("Image Names")]
+    [Header("Reference Image Names")]
     [SerializeField] private string shoesImageName =
         "photo_2026-12-07_21-42-36";
 
@@ -43,15 +43,17 @@ public class ARRewardScanTrigger : MonoBehaviour
             plantPlacement.enabled = false;
 
         if (scanFeedbackText != null)
-        {
-            scanFeedbackText.gameObject.SetActive(true);
             scanFeedbackText.text = "";
-        }
 
         if (trackedImageManager != null)
         {
             trackedImageManager.trackablesChanged.AddListener(
-                OnTrackablesChanged);
+                OnTrackablesChanged
+            );
+        }
+        else
+        {
+            Debug.LogError("ARTrackedImageManager not assigned!");
         }
     }
 
@@ -60,21 +62,23 @@ public class ARRewardScanTrigger : MonoBehaviour
         if (trackedImageManager != null)
         {
             trackedImageManager.trackablesChanged.RemoveListener(
-                OnTrackablesChanged);
+                OnTrackablesChanged
+            );
         }
     }
 
     private void OnTrackablesChanged(
-        ARTrackablesChangedEventArgs<ARTrackedImage> args)
+        ARTrackablesChangedEventArgs<ARTrackedImage> changes)
     {
-        if (hasTriggered)
-            return;
+        foreach (ARTrackedImage image in changes.added)
+        {
+            CheckScannedImage(image);
+        }
 
-        foreach (ARTrackedImage trackedImage in args.added)
-            CheckScannedImage(trackedImage);
-
-        foreach (ARTrackedImage trackedImage in args.updated)
-            CheckScannedImage(trackedImage);
+        foreach (ARTrackedImage image in changes.updated)
+        {
+            CheckScannedImage(image);
+        }
     }
 
     private void CheckScannedImage(ARTrackedImage trackedImage)
@@ -85,76 +89,55 @@ public class ARRewardScanTrigger : MonoBehaviour
         if (trackedImage.trackingState != TrackingState.Tracking)
             return;
 
-        string scannedImage = trackedImage.referenceImage.name;
+        string scannedImageName =
+            trackedImage.referenceImage.name;
 
-        string selectedTask = FirebaseGameManager.Instance != null
-            ? FirebaseGameManager.Instance.SelectedTask
-            : "NONE";
+        string selectedTask =
+            FirebaseGameManager.Instance.SelectedTask;
 
-        bool correctImage =
-            (selectedTask == "EXERCISE" &&
-             scannedImage == shoesImageName) ||
-            (selectedTask == "READING" &&
-             scannedImage == bookImageName);
-
-        if (correctImage)
+        if (selectedTask == "READING" &&
+            scannedImageName == bookImageName)
+        {
+            TriggerReward();
+        }
+        else if (selectedTask == "EXERCISE" &&
+                 scannedImageName == shoesImageName)
         {
             TriggerReward();
         }
         else
         {
-            string message = selectedTask == "EXERCISE"
-                ? "Please scan your running shoes!"
-                : selectedTask == "READING"
-                    ? "Please scan your book!"
-                    : "Please select a task first!";
-
-            ShowScanFeedback(message);
+            if (scanFeedbackText != null)
+            {
+                scanFeedbackText.text =
+                    "Wrong item! Please scan the correct picture.";
+            }
         }
     }
 
-    public void TriggerReward()
+    private void TriggerReward()
     {
         if (hasTriggered)
             return;
 
         hasTriggered = true;
 
-        ShowScanFeedback("");
+        if (scanFeedbackText != null)
+            scanFeedbackText.text = "";
 
-        // Automatically grant rewards
+        if (plantCarePanel != null)
+            plantCarePanel.SetActive(false);
+
+        if (plantPlacement != null)
+            plantPlacement.enabled = false;
+
         if (rewardSequence != null)
         {
             rewardSequence.StartSequence();
         }
         else
         {
-            Debug.LogError("RewardSequence is not assigned!");
-        }
-
-        // Hide old reward screen
-        if (rewardScreenObject != null)
-            rewardScreenObject.SetActive(false);
-
-        // Hide scanning feedback
-        if (scanFeedbackText != null)
-            scanFeedbackText.gameObject.SetActive(false);
-
-        // Show Plant Care UI
-        if (plantCarePanel != null)
-            plantCarePanel.SetActive(true);
-
-        // Enable plant placement
-        if (plantPlacement != null)
-            plantPlacement.enabled = true;
-    }
-
-    private void ShowScanFeedback(string message)
-    {
-        if (scanFeedbackText != null)
-        {
-            scanFeedbackText.gameObject.SetActive(true);
-            scanFeedbackText.text = message;
+            Debug.LogError("RewardSequence not assigned!");
         }
     }
 }
