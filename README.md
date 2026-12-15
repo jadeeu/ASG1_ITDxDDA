@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-[ProjectName] is an augmented reality habit and task tracking application built in Unity using AR Foundation, C#, TextMeshPro, and Firebase. Users authenticate into their account, choose a task such as reading or exercise, scan a target image in the AR view, and progress through a reward sequence that awards water in milliliters and nectar points while persisting progress in real time.
+[GrowWithMe] is an augmented reality habit and task tracking application built in Unity using AR Foundation, C#, TextMeshPro, and Firebase. Users authenticate into their account, choose a task such as reading or exercise, scan a target image in the AR view, and progress through a reward sequence that awards water in milliliters and nectar points while persisting progress in real time.
 
 Distributed Data Architecture (DDA) is central to the application because user progress, selected tasks, and earned rewards must remain synchronized across sessions and reflected in the database immediately after a user claims rewards.
 
