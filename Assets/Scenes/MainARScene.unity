@@ -416,16 +416,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8602686755307063918, guid: 970210dbb57acc846b1b41db4c9f810f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
-    - targetCorrespondingSourceObject: {fileID: 829605678207671143, guid: 970210dbb57acc846b1b41db4c9f810f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
-    - targetCorrespondingSourceObject: {fileID: 1088175665688870852, guid: 970210dbb57acc846b1b41db4c9f810f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 970210dbb57acc846b1b41db4c9f810f, type: 3}
 --- !u!1 &291773793
 GameObject:
@@ -2092,7 +2083,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c693ad2ad757784ba57904b629c795c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlantPlacement
-  plantPrefab: {fileID: 1915776267}
+  plantPrefab: {fileID: 0}
   raycastManager: {fileID: 605717408}
   waterButton: {fileID: 0}
   feedButton: {fileID: 0}
@@ -2789,7 +2780,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &754090752
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3186,9 +3177,9 @@ MonoBehaviour:
   plantGrp: {fileID: 687308835}
   bottleGrp: {fileID: 1363756545}
   butterflyGrp: {fileID: 1972161210}
-  bottleItemText: {fileID: 1338849710}
+  bottleItemText: {fileID: 0}
   bottleValueText: {fileID: 2054678014}
-  butterflyItemText: {fileID: 1225229744}
+  butterflyItemText: {fileID: 0}
   butterflyValueText: {fileID: 867065924}
   readingMinWater: 15
   readingMaxWater: 30
@@ -3837,7 +3828,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -340}
+  m_AnchoredPosition: {x: 0, y: -163}
   m_SizeDelta: {x: 60, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1126752630
@@ -4343,28 +4334,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1209472785}
   m_CullTransparentMesh: 1
---- !u!114 &1225229744 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8970164821420575335, guid: 970210dbb57acc846b1b41db4c9f810f, type: 3}
-  m_PrefabInstance: {fileID: 274657596}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9541d86e2fd84c1d9990edf0852d74ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshPro
---- !u!114 &1338849710 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8515969175488849450, guid: 970210dbb57acc846b1b41db4c9f810f, type: 3}
-  m_PrefabInstance: {fileID: 274657596}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9541d86e2fd84c1d9990edf0852d74ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshPro
 --- !u!1 &1363756545 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5900190470814798712, guid: 970210dbb57acc846b1b41db4c9f810f, type: 3}
@@ -5598,11 +5567,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1864326662}
   m_CullTransparentMesh: 1
---- !u!1 &1915776267 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1937452121039561453, guid: 970210dbb57acc846b1b41db4c9f810f, type: 3}
-  m_PrefabInstance: {fileID: 274657596}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1923425214
 GameObject:
   m_ObjectHideFlags: 0
