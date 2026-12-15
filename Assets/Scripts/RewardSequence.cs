@@ -1,116 +1,348 @@
-
-using UnityEngine;
+using System.Collections;
 using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
 
 public class RewardSequence : MonoBehaviour
 {
-    [Header("Reading Task Rewards")]
+    [Header("Reward Groups")]
+    [SerializeField] private GameObject plantGrp;
+    [SerializeField] private GameObject bottleGrp;
+    [SerializeField] private GameObject butterflyGrp;
+
+    [Header("Bottle 3D Labels")]
+    [SerializeField] private TMP_Text bottleItemText;
+    [SerializeField] private TMP_Text bottleValueText;
+
+    [Header("Butterfly 3D Labels")]
+    [SerializeField] private TMP_Text butterflyItemText;
+    [SerializeField] private TMP_Text butterflyValueText;
+
+    [Header("Reading Task Reward Ranges")]
     [SerializeField] private int readingMinWater = 15;
     [SerializeField] private int readingMaxWater = 30;
     [SerializeField] private int readingMinNectar = 25;
     [SerializeField] private int readingMaxNectar = 38;
 
-    [Header("Exercise Task Rewards")]
+    [Header("Exercise Task Reward Ranges")]
     [SerializeField] private int exerciseMinWater = 32;
     [SerializeField] private int exerciseMaxWater = 45;
     [SerializeField] private int exerciseMinNectar = 22;
     [SerializeField] private int exerciseMaxNectar = 34;
 
-    [Header("Reward Screen UI")]
-    [SerializeField] private GameObject rewardScreenObject;
-    [SerializeField] private TMP_Text waterRewardText;
-    [SerializeField] private TMP_Text nectarRewardText;
-    [SerializeField] private GameObject plantCarePanel;
+    [Header("Default Reward Ranges")]
+    [SerializeField] private int defaultMinWater = 20;
+    [SerializeField] private int defaultMaxWater = 35;
+    [SerializeField] private int defaultMinNectar = 30;
+    [SerializeField] private int defaultMaxNectar = 50;
 
-    private bool rewardsGranted;
+    [Header("Claim & Completion UI")]
+    [SerializeField] private GameObject claimButtonObject;
+    [SerializeField] private TMP_Text claimButtonText;
+    [SerializeField] private TMP_Text rewardFeedbackText;
+    [SerializeField] private GameObject rewardsCollectedPanel;
+    [SerializeField] private TMP_Text rewardsCollectedText;
+    [SerializeField] private GameObject returnButtonObject;
+    [SerializeField] private GameObject arBackButtonObject;
+
+    private Button claimButton;
+    private Button returnButton;
+    private Coroutine sequenceRoutine;
+    private bool waterClaimed;
+    private bool nectarClaimed;
+    private bool isBottleStageActive;
+    private bool isButterflyStageActive;
+    private int currentWaterReward;
+    private int currentNectarReward;
+
+    private void Awake()
+    {
+        if (plantGrp == null)
+        {
+            Transform foundPlant = transform.Find("PlantGRP");
+            if (foundPlant == null) foundPlant = transform.Find("plantGrp");
+            if (foundPlant != null) plantGrp = foundPlant.gameObject;
+        }
+
+        if (bottleGrp == null && plantGrp != null)
+        {
+            Transform foundBottle = plantGrp.transform.Find("bottleGRP");
+            if (foundBottle != null) bottleGrp = foundBottle.gameObject;
+        }
+
+        if (butterflyGrp == null && plantGrp != null)
+        {
+            Transform foundButterfly = plantGrp.transform.Find("butterflyGRP");
+            if (foundButterfly != null) butterflyGrp = foundButterfly.gameObject;
+        }
+
+        if (claimButtonObject != null)
+        {
+            claimButton = claimButtonObject.GetComponent<Button>();
+        }
+
+        if (claimButton != null)
+        {
+            claimButton.onClick.RemoveListener(OnClaimButtonPressed);
+            claimButton.onClick.AddListener(OnClaimButtonPressed);
+        }
+
+        if (returnButtonObject != null)
+        {
+            returnButton = returnButtonObject.GetComponent<Button>();
+        }
+
+        if (returnButton != null)
+        {
+            returnButton.onClick.RemoveListener(OnReturnButtonPressed);
+            returnButton.onClick.AddListener(OnReturnButtonPressed);
+        }
+
+        SetClaimButtonVisible(false);
+        SetRewardsCollectedVisible(false);
+        SetArBackButtonVisible(true);
+        SetFeedback("");
+        ClearRewardLabels();
+    }
+
+    private void OnDisable()
+    {
+        if (sequenceRoutine != null)
+        {
+            StopCoroutine(sequenceRoutine);
+            sequenceRoutine = null;
+        }
+
+        if (bottleGrp != null) bottleGrp.SetActive(false);
+        if (butterflyGrp != null) butterflyGrp.SetActive(false);
+        if (plantGrp != null) plantGrp.SetActive(false);
+
+        isBottleStageActive = false;
+        isButterflyStageActive = false;
+        SetClaimButtonVisible(false);
+        SetRewardsCollectedVisible(false);
+        SetArBackButtonVisible(true);
+        ClearRewardLabels();
+    }
 
     public void StartSequence()
     {
-        if (rewardsGranted)
-            return;
-
-        if (FirebaseGameManager.Instance == null)
+        if (sequenceRoutine != null)
         {
-            Debug.LogError("FirebaseGameManager not found!");
-            return;
+            StopCoroutine(sequenceRoutine);
         }
 
-        string currentTask =
-            FirebaseGameManager.Instance.SelectedTask;
+        RollTaskRewards();
 
-        int waterReward;
-        int nectarReward;
+        waterClaimed = false;
+        nectarClaimed = false;
+        isBottleStageActive = false;
+        isButterflyStageActive = false;
+
+        if (plantGrp != null) plantGrp.SetActive(true);
+        SetRewardsCollectedVisible(false);
+        SetArBackButtonVisible(true);
+        SetFeedback("");
+        UpdateRewardLabels();
+
+        sequenceRoutine = StartCoroutine(RunRewardSequence());
+    }
+
+    private void RollTaskRewards()
+    {
+        string currentTask = FirebaseGameManager.Instance != null
+            ? FirebaseGameManager.Instance.SelectedTask
+            : FirebaseGameManager.NoTaskSelected;
 
         if (currentTask == "READING")
         {
-            waterReward = Random.Range(
-                readingMinWater, readingMaxWater + 1);
-
-            nectarReward = Random.Range(
-                readingMinNectar, readingMaxNectar + 1);
+            currentWaterReward = Random.Range(readingMinWater, readingMaxWater + 1);
+            currentNectarReward = Random.Range(readingMinNectar, readingMaxNectar + 1);
         }
         else if (currentTask == "EXERCISE")
         {
-            waterReward = Random.Range(
-                exerciseMinWater, exerciseMaxWater + 1);
-
-            nectarReward = Random.Range(
-                exerciseMinNectar, exerciseMaxNectar + 1);
+            currentWaterReward = Random.Range(exerciseMinWater, exerciseMaxWater + 1);
+            currentNectarReward = Random.Range(exerciseMinNectar, exerciseMaxNectar + 1);
         }
         else
         {
-            Debug.LogWarning("No valid task selected!");
+            currentWaterReward = Random.Range(defaultMinWater, defaultMaxWater + 1);
+            currentNectarReward = Random.Range(defaultMinNectar, defaultMaxNectar + 1);
+        }
+    }
+
+    private IEnumerator RunRewardSequence()
+    {
+        if (plantGrp != null) plantGrp.SetActive(true);
+
+        isBottleStageActive = true;
+        isButterflyStageActive = false;
+
+        if (bottleGrp != null) bottleGrp.SetActive(true);
+        if (butterflyGrp != null) butterflyGrp.SetActive(false);
+        SetRewardsCollectedVisible(false);
+        SetArBackButtonVisible(true);
+
+        RefreshClaimButtonState();
+        yield return new WaitUntil(() => waterClaimed);
+
+        isBottleStageActive = false;
+        if (bottleGrp != null) bottleGrp.SetActive(false);
+
+        isButterflyStageActive = true;
+        if (butterflyGrp != null) butterflyGrp.SetActive(true);
+
+        RefreshClaimButtonState();
+        yield return new WaitUntil(() => nectarClaimed);
+
+        isButterflyStageActive = false;
+        if (butterflyGrp != null) butterflyGrp.SetActive(false);
+        SetClaimButtonVisible(false);
+
+        if (rewardsCollectedText != null)
+        {
+            rewardsCollectedText.text = $"Rewards Collected!\n+{currentWaterReward} ml Water  |  +{currentNectarReward} Nectar";
+        }
+        SetArBackButtonVisible(false);
+        SetRewardsCollectedVisible(true);
+
+        sequenceRoutine = null;
+    }
+
+    public void OnClaimButtonPressed()
+    {
+        if (isBottleStageActive && !waterClaimed)
+        {
+            ClaimWaterReward();
             return;
         }
 
-        rewardsGranted = true;
-
-        // Give rewards through Firebase.
-        FirebaseGameManager.Instance.AddWater(waterReward);
-        FirebaseGameManager.Instance.AddNectar(nectarReward, true);
-
-        // Display actual reward amounts.
-        if (waterRewardText != null)
-            waterRewardText.text = "+" + waterReward + " Water";
-
-        if (nectarRewardText != null)
-            nectarRewardText.text = "+" + nectarReward + " Nectar";
-
-        // Keep Plant Care hidden until Claim is pressed.
-        if (plantCarePanel != null)
-            plantCarePanel.SetActive(false);
-
-        // Show Reward Screen.
-        if (rewardScreenObject != null)
-            rewardScreenObject.SetActive(true);
-
-        Debug.Log(
-            $"Rewards granted: +{waterReward} ml water, " +
-            $"+{nectarReward} nectar!"
-        );
+        if (isButterflyStageActive && !nectarClaimed)
+        {
+            ClaimNectarReward();
+        }
     }
 
-    public void ContinueToPlantCare()
+    public void ClaimWaterReward()
     {
-        // Hide Reward Screen.
-        if (rewardScreenObject != null)
-            rewardScreenObject.SetActive(false);
+        if (waterClaimed) return;
 
-        // Show Plant Care.
-        if (plantCarePanel != null)
-            plantCarePanel.SetActive(true);
+        waterClaimed = true;
 
-        // Enable plant placement.
-        PlantPlacement placement =
-            FindAnyObjectByType<PlantPlacement>();
-
-        if (placement != null)
+        if (FirebaseGameManager.Instance != null)
         {
-            placement.enabled = true;
+            FirebaseGameManager.Instance.AddWater(currentWaterReward);
         }
-        else
+
+        SetFeedback($"+{currentWaterReward} ml Water Claimed!");
+    }
+
+    public void ClaimNectarReward()
+    {
+        if (nectarClaimed) return;
+
+        nectarClaimed = true;
+
+        if (FirebaseGameManager.Instance != null)
         {
-            Debug.LogError("PlantPlacement not found!");
+            FirebaseGameManager.Instance.AddNectar(currentNectarReward, true);
+        }
+
+        SetFeedback($"+{currentNectarReward} Nectar Claimed!");
+    }
+
+    public void OnReturnButtonPressed()
+    {
+        if (FirebaseGameManager.Instance != null)
+        {
+            FirebaseGameManager.Instance.ReturnToMainScreenFromAR();
+        }
+    }
+
+    private void UpdateRewardLabels()
+    {
+        if (bottleItemText != null)
+        {
+            bottleItemText.text = "Water";
+        }
+
+        if (bottleValueText != null)
+        {
+            bottleValueText.text = $"+{currentWaterReward} ml";
+        }
+
+        if (butterflyItemText != null)
+        {
+            butterflyItemText.text = "Nectar";
+        }
+
+        if (butterflyValueText != null)
+        {
+            butterflyValueText.text = $"+{currentNectarReward}";
+        }
+    }
+
+    private void ClearRewardLabels()
+    {
+        if (bottleItemText != null) bottleItemText.text = "";
+        if (bottleValueText != null) bottleValueText.text = "";
+        if (butterflyItemText != null) butterflyItemText.text = "";
+        if (butterflyValueText != null) butterflyValueText.text = "";
+    }
+
+    private void RefreshClaimButtonState()
+    {
+        if (claimButtonText != null)
+        {
+            claimButtonText.text = "Claim";
+        }
+
+        if (isBottleStageActive)
+        {
+            SetClaimButtonVisible(!waterClaimed);
+            if (claimButton != null) claimButton.interactable = !waterClaimed;
+            return;
+        }
+
+        if (isButterflyStageActive)
+        {
+            SetClaimButtonVisible(!nectarClaimed);
+            if (claimButton != null) claimButton.interactable = !nectarClaimed;
+            return;
+        }
+
+        SetClaimButtonVisible(false);
+    }
+
+    private void SetClaimButtonVisible(bool visible)
+    {
+        if (claimButtonObject != null)
+        {
+            claimButtonObject.SetActive(visible);
+        }
+    }
+
+    private void SetRewardsCollectedVisible(bool visible)
+    {
+        if (rewardsCollectedPanel != null)
+        {
+            rewardsCollectedPanel.SetActive(visible);
+        }
+    }
+
+    private void SetArBackButtonVisible(bool visible)
+    {
+        if (arBackButtonObject != null)
+        {
+            arBackButtonObject.SetActive(visible);
+        }
+    }
+
+    private void SetFeedback(string message)
+    {
+        if (rewardFeedbackText != null)
+        {
+            rewardFeedbackText.text = message;
         }
     }
 }
